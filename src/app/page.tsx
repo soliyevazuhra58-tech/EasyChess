@@ -56,7 +56,7 @@ export default function HomePage() {
               <div><p className="text-xs font-bold text-[var(--muted)]">YOUR PROGRESS</p><h3 className="mt-1 text-lg font-extrabold">A fresh start</h3></div>
               <div className="rounded-xl bg-[var(--accent-soft)] p-2.5 text-[var(--accent-strong)]"><Trophy size={19} /></div>
             </div>
-            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">Sign in when accounts are enabled to track your rating, game history, and learning journey.</p>
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">Create a player account to save your profile and track your chess journey.</p>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <div className="surface-soft rounded-2xl p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Games played</p><p className="mt-1 text-2xl font-black">—</p></div>
