@@ -16,20 +16,24 @@ export async function GET() {
     });
     if (!response.ok) return NextResponse.json({ error: "Daily puzzle provider is unavailable." }, { status: 502 });
     const data = await response.json() as DailyResponse;
-    const fullGame = new Chess();
-    fullGame.loadPgn(data.game.pgn);
-    const initialFen = fullGame.getHeaders().FEN || new Chess().fen();
-    const history = fullGame.history({ verbose: true });
-    const position = new Chess(initialFen);
-    for (const move of history.slice(0, Math.min(data.puzzle.initialPly + 1, history.length))) {
-      position.move({ from: move.from, to: move.to, promotion: move.promotion });
+    let positionFen = data.puzzle.fen;
+    if (!positionFen) {
+      const fullGame = new Chess();
+      fullGame.loadPgn(data.game.pgn);
+      const initialFen = fullGame.getHeaders().FEN || new Chess().fen();
+      const history = fullGame.history({ verbose: true });
+      const position = new Chess(initialFen);
+      for (const move of history.slice(0, Math.min(data.puzzle.initialPly + 1, history.length))) {
+        position.move({ from: move.from, to: move.to, promotion: move.promotion });
+      }
+      positionFen = position.fen();
     }
     return NextResponse.json({
       id: data.puzzle.id,
       rating: data.puzzle.rating,
       plays: data.puzzle.plays,
       themes: data.puzzle.themes,
-      fen: data.puzzle.fen || position.fen(),
+      fen: positionFen,
       solution: data.puzzle.solution,
       sourceUrl: "https://lichess.org/training/" + data.puzzle.id,
     }, { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
