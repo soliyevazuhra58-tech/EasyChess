@@ -59,6 +59,8 @@ export function ChessGame() {
   gameModeRef.current = gameMode;
   const game = useMemo(() => new Chess(fen), [fen]);
   const control = controls.find((item) => item.id === controlId) ?? controls[5];
+  const controlRef = useRef(control);
+  controlRef.current = control;
   const board = game.board();
   const history = game.history();
   const rows = formatMoveList(history);
@@ -75,21 +77,21 @@ export function ChessGame() {
         if (line === "uciok") { worker.postMessage("isready"); return; }
         if (line === "readyok") { setEngineStatus("Ready"); return; }
         if (line.startsWith("info ") && line.includes(" score ")) {
-          const cp = line.match(/score cp (-?\\d+)/);
-          const mate = line.match(/score mate (-?\\d+)/);
+          const cp = line.match(/score cp (-?\d+)/);
+          const mate = line.match(/score mate (-?\d+)/);
           if (cp) setEvaluation((Number(cp[1]) / 100).toFixed(2));
           else if (mate) setEvaluation("Mate in " + mate[1]);
           const pv = line.match(/ pv ([a-h][1-8][a-h][1-8][qrbn]?)/);
           if (pv) setSuggestedMove(pv[1]);
         }
         if (line.startsWith("bestmove ")) {
-          const uci = line.split(/\\s+/)[1];
+          const uci = line.split(/\s+/)[1];
           if (purposeRef.current === "analysis") { setSuggestedMove(uci === "(none)" ? "No legal move" : uci); setAnalysing(false); return; }
           if (uci && uci !== "(none)" && gameModeRef.current === "computer") {
             const current = new Chess(fenRef.current);
             try {
               const move = current.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) });
-              if (move) { setFen(current.fen()); fenRef.current = current.fen(); setLastMove({ from: move.from, to: move.to }); }
+              if (move) { setFen(current.fen()); fenRef.current = current.fen(); setLastMove({ from: move.from, to: move.to }); setClocks((value) => ({ ...value, [move.color]: value[move.color] + controlRef.current.increment })); }
             } catch { setEngineStatus("Engine move rejected"); }
           }
         }
@@ -180,7 +182,8 @@ export function ChessGame() {
   }
 
   function reset() {
-    setFen(new Chess().fen());
+    const start = new Chess().fen();
+    setFen(start); fenRef.current = start;
     setClocks({ w: control.seconds, b: control.seconds });
     setLastMove(null);
     setSelected(null);
@@ -221,7 +224,8 @@ export function ChessGame() {
     const next = controls.find((item) => item.id === id);
     if (!next) return;
     setControlId(id);
-    setFen(new Chess().fen());
+    const start = new Chess().fen();
+    setFen(start); fenRef.current = start;
     setClocks({ w: next.seconds, b: next.seconds });
     setLastMove(null);
     setSelected(null);
@@ -256,8 +260,8 @@ export function ChessGame() {
           <button onClick={() => setPaused((value) => !value)} disabled={finished} className="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2 text-xs font-bold transition hover:bg-[var(--surface-soft)] disabled:opacity-40">{paused ? <Play size={14} /> : <Pause size={14} />}{paused ? "Resume" : "Pause"}</button>
         </div>
         <div className="mb-2 grid grid-cols-2 gap-2">
-          <div className={`flex items-center justify-between rounded-xl border p-3 ${game.turn() === "b" && !finished ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--line)] bg-[var(--surface)]"}`}><div><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Black · Player 2</p><p className="text-xs text-[var(--muted)]">Black pieces</p></div><p className={`font-mono text-2xl font-black tabular-nums ${clocks.b <= 10 ? "text-red-500" : ""}`}>{formatTime(clocks.b)}</p></div>
-          <div className={`flex items-center justify-between rounded-xl border p-3 ${game.turn() === "w" && !finished ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--line)] bg-[var(--surface)]"}`}><div><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">White · Player 1</p><p className="text-xs text-[var(--muted)]">White pieces</p></div><p className={`font-mono text-2xl font-black tabular-nums ${clocks.w <= 10 ? "text-red-500" : ""}`}>{formatTime(clocks.w)}</p></div>
+          <div className={`flex items-center justify-between rounded-xl border p-3 ${game.turn() === "b" && !finished ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--line)] bg-[var(--surface)]"}`}><div><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Black · {gameMode === "computer" ? (playerColor === "b" ? "You" : "Stockfish") : "Player 2"}</p><p className="text-xs text-[var(--muted)]">Black pieces</p></div><p className={`font-mono text-2xl font-black tabular-nums ${clocks.b <= 10 ? "text-red-500" : ""}`}>{formatTime(clocks.b)}</p></div>
+          <div className={`flex items-center justify-between rounded-xl border p-3 ${game.turn() === "w" && !finished ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--line)] bg-[var(--surface)]"}`}><div><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">White · {gameMode === "computer" ? (playerColor === "w" ? "You" : "Stockfish") : "Player 1"}</p><p className="text-xs text-[var(--muted)]">White pieces</p></div><p className={`font-mono text-2xl font-black tabular-nums ${clocks.w <= 10 ? "text-red-500" : ""}`}>{formatTime(clocks.w)}</p></div>
         </div>
         <div className={`overflow-hidden rounded-xl shadow-[0_12px_38px_rgba(25,35,25,.13)] ring-1 ring-black/10 ${paused ? "opacity-75" : ""}`}>
           <div className="grid grid-cols-8">
