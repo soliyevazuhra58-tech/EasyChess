@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
         const move = game.move({
           from: uci.slice(0, 2),
           to: uci.slice(2, 4),
-          ...(uci.length > 4 ? { promotion: uci[4] } : {}),
+          ...(uci.length > 4 ? { promotion: uci[4] as "q" | "r" | "b" | "n" } : {}),
         });
         if (!move) return NextResponse.json({ error: "Illegal move in sequence." }, { status: 400 });
       }
