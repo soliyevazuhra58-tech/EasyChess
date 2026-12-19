@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type DragEvent } from "react";
 import { Chess, type Square } from "chess.js";
-import { ArrowLeftRight, RotateCcw, Undo2, Flag, Crown, Clock3 } from "lucide-react";
+import { ArrowLeftRight, RotateCcw, Undo2, Crown, Clock3 } from "lucide-react";
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const glyphs: Record<string, string> = {
@@ -75,7 +75,7 @@ export function ChessGame() {
     }
   }
 
-  function onDragStart(event: React.DragEvent, square: Square) {
+  function onDragStart(event: DragEvent, square: Square) {
     const piece = game.get(square);
     if (!piece || piece.color !== game.turn() || game.isGameOver()) {
       event.preventDefault();
