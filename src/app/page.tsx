@@ -16,7 +16,7 @@ function MiniBoard() {
         const row = Math.floor(i / 8), col = i % 8;
         const piece = pieces[i] ?? "";
         return <div key={i} className={`flex items-center justify-center ${(row + col) % 2 === 0 ? "bg-[#eeeed2]" : "bg-[#769656]"}`}>
-          <span className={`select-none text-[clamp(17px,3.1vw,34px)] leading-none ${piece && "drop-shadow-[0_1px_1px_rgba(0,0,0,.25)]"} ${"♙♖♘♗♕♔".includes(piece) ? "text-white [text-shadow:0_1px_2px_#333]" : "text-[#20251f]"}`}>{piece}</span>
+          {piece && <img src={`/pieces/cburnett/${piece}.svg`} alt="" className="h-[88%] w-[88%] object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,.22)]" />}
         </div>;
       })}
     </div>
