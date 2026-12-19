@@ -39,7 +39,7 @@ export default function HomePage() {
         <div className="relative overflow-hidden rounded-[26px] bg-[#202b24] p-5 text-white sm:p-7">
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full border border-white/10" />
-          <div className="relative grid items-center gap-7 md:grid-cols-[1fr_minmax(210px, .82fr)]">
+          <div className="relative grid items-center gap-7 md:grid-cols-[1fr_minmax(210px,.82fr)]">
             <div className="max-w-md py-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#c6d9bb]"><Flame size={12} /> Make your next move</span>
               <h2 className="mt-5 text-3xl font-black leading-[1.12] tracking-tight sm:text-[42px]">Your next great game is waiting.</h2>
