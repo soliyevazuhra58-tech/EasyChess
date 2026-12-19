@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, GraduationCap, LockKeyhole, PlayCircle, RotateCcw, Trophy } from "lucide-react";
+import { ArrowRight, GraduationCap, RotateCcw, Trophy } from "lucide-react";
 
 type Lesson={id:string;title:string;duration:string;topic:string;summary:string;body:string[];question:string;answers:string[];correct:number;explain:string};
 type Level={id:string;name:string;range:string;description:string;color:string;lessons:Lesson[]};
@@ -41,7 +41,7 @@ export default function LessonsPage(){
   <div><p className="mb-2 text-[11px] font-bold uppercase tracking-[.18em] text-[var(--accent-strong)]">Learn at your own pace</p><h1 className="text-3xl font-black tracking-tight sm:text-[38px]">Chess Academy</h1><p className="mt-2 text-sm text-[var(--muted)]">From your first move to precise endgame technique.</p></div>
   <div className="surface rounded-2xl p-5"><div className="flex items-center justify-between"><div><p className="text-xs font-extrabold">Your learning path</p><p className="mt-1 text-[11px] text-[var(--muted)]">{completed.length} of 12 lessons completed</p></div><span className="text-lg font-black">{progress}%</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{width:progress+"%"}}/></div></div>
   <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
-   <aside className="space-y-3">{levels.map((item,i)=><button key={item.id} onClick={()=>chooseLevel(item.id)} className={`w-full rounded-2xl border p-4 text-left transition ${level===item.id?"border-[var(--accent)] bg-[var(--accent-soft)]":"surface border-[var(--line)] hover:bg-[var(--surface-soft)]"}`}><div className="flex items-center justify-between"><span className={`rounded-lg px-2 py-1 text-[10px] font-black uppercase ${item.color}`}>{item.name}</span><span className="text-[10px] text-[var(--muted)]">{item.lessons.filter(x=>completed.includes(x.id)).length}/{item.lessons.length}</span></div><p className="mt-3 text-sm font-extrabold">{item.range}</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">{item.description}</p></button>)}
+   <aside className="space-y-3">{levels.map((item)=><button key={item.id} onClick={()=>chooseLevel(item.id)} className={`w-full rounded-2xl border p-4 text-left transition ${level===item.id?"border-[var(--accent)] bg-[var(--accent-soft)]":"surface border-[var(--line)] hover:bg-[var(--surface-soft)]"}`}><div className="flex items-center justify-between"><span className={`rounded-lg px-2 py-1 text-[10px] font-black uppercase ${item.color}`}>{item.name}</span><span className="text-[10px] text-[var(--muted)]">{item.lessons.filter(x=>completed.includes(x.id)).length}/{item.lessons.length}</span></div><p className="mt-3 text-sm font-extrabold">{item.range}</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">{item.description}</p></button>)}
    <div className="surface rounded-2xl p-4"><p className="flex items-center gap-2 text-xs font-extrabold"><Trophy size={15}/> Learning tip</p><p className="mt-2 text-xs leading-5 text-[var(--muted)]">Short, consistent practice beats one long session. Try one lesson and a few puzzles each day.</p><Link href="/puzzles" className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-strong)]">Practice puzzles <ArrowRight size={13}/></Link></div>
    </aside>
    <section className="surface overflow-hidden rounded-2xl">
