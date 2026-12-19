@@ -53,9 +53,9 @@ export default function PuzzlesPage(){
   }
   function move(from:Square,to:Square){
     if(!puzzle||status!=="playing"||!current)return;
-    const next=new Chess(fen);let played;try{played=next.move({from,to,promotion:"q"});}catch{return;}if(!played)return;
+    const next=new Chess(fen);let played;const expected=puzzle.solution[step];const promotion=expected?.[4]||"q";try{played=next.move({from,to,promotion});}catch{return;}if(!played)return;
     const uci=played.from+played.to+(played.promotion??"");
-    if(uci!==puzzle.solution[step]){setMessage("Not quite. Look for a forcing move, check, or capture.");setSelected(null);setTargets([]);return;}
+    if(uci!==expected){setMessage("Not quite. Look for a forcing move, check, or capture.");setSelected(null);setTargets([]);return;}
     let nextStep=step+1;
     if(nextStep<puzzle.solution.length){const reply=puzzle.solution[nextStep];try{next.move({from:reply.slice(0,2) as Square,to:reply.slice(2,4) as Square,promotion:reply[4]||"q"});nextStep++;}catch{}}
     setFen(next.fen());setStep(nextStep);setSelected(null);setTargets([]);
