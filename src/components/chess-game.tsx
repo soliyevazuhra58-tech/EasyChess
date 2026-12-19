@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Chess, type Square } from "chess.js";
-import { ArrowLeftRight, RotateCcw, Undo2, Crown, Clock3, Pause, Play } from "lucide-react";
+import { ArrowLeftRight, RotateCcw, Undo2, Crown, Clock3, Pause, Play, Bot, ScanSearch } from "lucide-react";
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const glyphs: Record<string, string> = {
@@ -45,6 +45,18 @@ export function ChessGame() {
   const [clocks, setClocks] = useState({ w: 600, b: 600 });
   const [paused, setPaused] = useState(false);
   const [timeoutWinner, setTimeoutWinner] = useState<"w" | "b" | null>(null);
+  const [gameMode, setGameMode] = useState<"computer" | "local">("computer");
+  const [playerColor, setPlayerColor] = useState<"w" | "b">("w");
+  const [engineStatus, setEngineStatus] = useState("Loading engine…");
+  const [evaluation, setEvaluation] = useState<string>("—");
+  const [suggestedMove, setSuggestedMove] = useState<string>("");
+  const [analysing, setAnalysing] = useState(false);
+  const workerRef = useRef<Worker | null>(null);
+  const fenRef = useRef(fen);
+  const gameModeRef = useRef(gameMode);
+  const purposeRef = useRef<"move" | "analysis">("move");
+  fenRef.current = fen;
+  gameModeRef.current = gameMode;
   const game = useMemo(() => new Chess(fen), [fen]);
   const control = controls.find((item) => item.id === controlId) ?? controls[5];
   const board = game.board();
@@ -53,6 +65,47 @@ export function ChessGame() {
   const finished = game.isGameOver() || timeoutWinner !== null;
   const turnLabel = timeoutWinner ? `${timeoutWinner === "w" ? "White" : "Black"} wins on time` : game.isCheckmate() ? "Checkmate" : game.isDraw() ? "Draw" : game.isCheck() ? "Check" : game.turn() === "w" ? "White to move" : "Black to move";
 
+  useEffect(() => {
+    let worker: Worker;
+    try {
+      worker = new Worker("/stockfish/stockfish-19-lite-single.js");
+      workerRef.current = worker;
+      worker.onmessage = (event: MessageEvent<string>) => {
+        const line = String(event.data);
+        if (line === "uciok") { worker.postMessage("isready"); return; }
+        if (line === "readyok") { setEngineStatus("Ready"); return; }
+        if (line.startsWith("info ") && line.includes(" score ")) {
+          const cp = line.match(/score cp (-?\\d+)/);
+          const mate = line.match(/score mate (-?\\d+)/);
+          if (cp) setEvaluation((Number(cp[1]) / 100).toFixed(2));
+          else if (mate) setEvaluation("Mate in " + mate[1]);
+          const pv = line.match(/ pv ([a-h][1-8][a-h][1-8][qrbn]?)/);
+          if (pv) setSuggestedMove(pv[1]);
+        }
+        if (line.startsWith("bestmove ")) {
+          const uci = line.split(/\\s+/)[1];
+          if (purposeRef.current === "analysis") { setSuggestedMove(uci === "(none)" ? "No legal move" : uci); setAnalysing(false); return; }
+          if (uci && uci !== "(none)" && gameModeRef.current === "computer") {
+            const current = new Chess(fenRef.current);
+            try {
+              const move = current.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) });
+              if (move) { setFen(current.fen()); fenRef.current = current.fen(); setLastMove({ from: move.from, to: move.to }); }
+            } catch { setEngineStatus("Engine move rejected"); }
+          }
+        }
+      };
+      worker.onerror = () => setEngineStatus("Engine failed to load");
+      worker.postMessage("uci");
+    } catch { setEngineStatus("Engine unavailable"); }
+    return () => { workerRef.current?.terminate(); workerRef.current = null; };
+  }, []);
+
+  useEffect(() => {
+    if (gameMode !== "computer" || game.turn() === playerColor || finished || paused || pending || engineStatus !== "Ready") return;
+    purposeRef.current = "move";
+    workerRef.current?.postMessage("position fen " + fen);
+    workerRef.current?.postMessage("go depth 10");
+  }, [fen, gameMode, playerColor, finished, paused, pending, engineStatus]);
   useEffect(() => {
     if (paused || finished || pending) return;
     const timer = window.setInterval(() => {
@@ -97,7 +150,7 @@ export function ChessGame() {
   }
 
   function chooseSquare(square: Square) {
-    if (pending || finished || paused) return;
+    if (pending || finished || paused || (gameMode === "computer" && game.turn() !== playerColor)) return;
     const piece = game.get(square);
     if (selected && targets.includes(square)) { attemptMove(selected, square); return; }
     if (piece?.color === game.turn()) {
@@ -108,7 +161,7 @@ export function ChessGame() {
 
   function onDragStart(event: DragEvent, square: Square) {
     const piece = game.get(square);
-    if (!piece || piece.color !== game.turn() || finished || paused) { event.preventDefault(); return; }
+    if (!piece || piece.color !== game.turn() || finished || paused || (gameMode === "computer" && game.turn() !== playerColor)) { event.preventDefault(); return; }
     setSelected(square);
     setTargets(game.moves({ square, verbose: true }).map((move) => move.to));
     event.dataTransfer.setData("text/plain", square);
@@ -137,6 +190,33 @@ export function ChessGame() {
     setPaused(false);
   }
 
+  function changeMode(mode: "computer" | "local") {
+    setGameMode(mode);
+    const start = new Chess().fen();
+    setFen(start); fenRef.current = start;
+    setClocks({ w: control.seconds, b: control.seconds });
+    setLastMove(null); setSelected(null); setTargets([]); setPending(null); setTimeoutWinner(null); setPaused(false);
+    setSuggestedMove(""); setEvaluation("—");
+  }
+
+  function changePlayerColor(color: "w" | "b") {
+    setPlayerColor(color); setOrientation(color);
+    const start = new Chess().fen();
+    setFen(start); fenRef.current = start;
+    setClocks({ w: control.seconds, b: control.seconds });
+    setLastMove(null); setSelected(null); setTargets([]); setPending(null); setTimeoutWinner(null); setPaused(false);
+    setSuggestedMove(""); setEvaluation("—");
+  }
+
+  function analysePosition() {
+    if (engineStatus !== "Ready" || finished || analysing) return;
+    purposeRef.current = "analysis";
+    setAnalysing(true); setSuggestedMove("Calculating…");
+    workerRef.current?.postMessage("stop");
+    workerRef.current?.postMessage("position fen " + fen);
+    workerRef.current?.postMessage("go depth 14");
+  }
+
   function changeControl(id: string) {
     const next = controls.find((item) => item.id === id);
     if (!next) return;
@@ -160,11 +240,15 @@ export function ChessGame() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-strong)]"><Crown size={20} /></div>
-            <div className="min-w-0"><p className="text-sm font-extrabold">Casual game</p><p className="text-xs text-[var(--muted)]">Local · Two players · {control.category}</p></div>
+            <div className="min-w-0"><p className="text-sm font-extrabold">{gameMode === "computer" ? "Play vs computer" : "Casual game"}</p><p className="text-xs text-[var(--muted)]">{gameMode === "computer" ? "Stockfish AI · " + engineStatus : "Local · Two players"} · {control.category}</p></div>
           </div>
           <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--accent-strong)]">{turnLabel}</span>
         </div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3">
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3">
+          <label className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]"><Bot size={15} /> Mode</label>
+          <select value={gameMode} onChange={(e) => changeMode(e.target.value as "computer" | "local")} className="rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2 text-xs font-bold text-[var(--foreground)]"><option value="computer">Play vs computer</option><option value="local">Two players · Local</option></select>
+          {gameMode === "computer" && <select value={playerColor} onChange={(e) => changePlayerColor(e.target.value as "w" | "b")} aria-label="Choose your color" className="rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2 text-xs font-bold text-[var(--foreground)]"><option value="w">Play as White</option><option value="b">Play as Black</option></select>}
+          <span className="flex-1" />
           <label className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]"><Clock3 size={15} /> Time control</label>
           <select value={controlId} onChange={(e) => changeControl(e.target.value)} className="max-w-full rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2 text-xs font-bold text-[var(--foreground)] outline-none focus:ring-2 focus:ring-[var(--accent)]">
             {["Bullet", "Blitz", "Rapid", "Classical"].map((group) => <optgroup key={group} label={group}>{controls.filter((item) => item.category === group).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</optgroup>)}
@@ -215,6 +299,11 @@ export function ChessGame() {
           {timeoutWinner && <p className="mt-3 rounded-lg bg-red-500/10 p-3 text-sm font-bold text-red-500">{timeoutWinner === "w" ? "White" : "Black"} wins on time.</p>}
           {!timeoutWinner && game.isGameOver() && <p className="mt-3 rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-bold text-[var(--accent-strong)]">{game.isCheckmate() ? `${game.turn() === "w" ? "Black" : "White"} wins by checkmate.` : "The game is drawn."}</p>}
           <p className="mt-3 text-xs leading-5 text-[var(--muted)]">This is a local pass-and-play game. Both players use the same device.</p>
+        </div>
+        <div className="border-b border-[var(--line)] p-4">
+          <div className="flex items-center justify-between"><h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">Position analysis</h3><ScanSearch size={16} className="text-[var(--muted)]" /></div>
+          <div className="mt-3 flex items-center justify-between rounded-lg bg-[var(--surface-soft)] p-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Evaluation</p><p className="mt-1 text-lg font-black tabular-nums">{evaluation}</p></div><button onClick={analysePosition} disabled={engineStatus !== "Ready" || finished || analysing} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-bold text-white disabled:opacity-40">{analysing ? "Analysing…" : "Analyse"}</button></div>
+          {suggestedMove && <p className="mt-2 text-xs text-[var(--muted)]">Engine suggestion: <span className="font-bold text-[var(--foreground)]">{suggestedMove}</span></p>}
         </div>
         <div className="p-4">
           <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">Move history</h3>
