@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f5f2;
+  --surface: #ffffff;
+  --surface-soft: #f8f9f6;
+  --foreground: #20251f;
+  --muted: #858c82;
+  --line: #e8ebe5;
+  --accent: #78966b;
+  --accent-strong: #5f8052;
+  --accent-soft: #eaf1e6;
+  --board-light: #eeeed2;
+  --board-dark: #769656;
+  color-scheme: light;
+}
+.dark {
+  --background: #171a18;
+  --surface: #202522;
+  --surface-soft: #262c28;
+  --foreground: #edf1eb;
+  --muted: #9aa49a;
+  --line: #343c36;
+  --accent: #9bb88c;
+  --accent-strong: #b2ca9f;
+  --accent-soft: #303d2e;
+  --board-light: #e6e5c8;
+  --board-dark: #718c55;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; }
+::selection { background: var(--accent-soft); color: var(--foreground); }
+.surface { background: var(--surface); border: 1px solid var(--line); }
+.surface-soft { background: var(--surface-soft); }
+.muted { color: var(--muted); }
+.app-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.app-scrollbar::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
