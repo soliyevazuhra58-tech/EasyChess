@@ -18,13 +18,13 @@ export function Topbar({ dark, onTheme, onMenu }: { dark: boolean; onTheme: () =
         <button onClick={onTheme} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title="Toggle theme" className="rounded-xl border border-[var(--line)] p-2.5 text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--foreground)]">
           {dark ? <Sun size={17} /> : <Moon size={17} />}
         </button>
-        <button aria-label="Notifications" title="Notifications" className="relative rounded-xl border border-[var(--line)] p-2.5 text-[var(--muted)] hover:bg-[var(--surface-soft)]">
+        <div aria-label="Notifications" title="Notifications" className="relative rounded-xl border border-[var(--line)] p-2.5 text-[var(--muted)]">
           <Bell size={17} /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        </button>
-        <button className="ml-1 flex items-center gap-2 rounded-full border border-[var(--line)] p-1 pr-3 transition hover:bg-[var(--surface-soft)]">
+        </div>
+        <div className="ml-1 flex items-center gap-2 rounded-full border border-[var(--line)] p-1 pr-3">
           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[11px] font-black text-[var(--accent-strong)]">G</div>
           <span className="hidden text-xs font-bold sm:block">Guest</span>
-        </button>
+        </div>
       </div>
     </header>
   );
