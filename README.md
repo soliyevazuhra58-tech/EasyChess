@@ -7,6 +7,7 @@ An original, modern chess platform. Built in phases with a focus on correct ches
 - Tailwind CSS v4
 - Lucide icons
 - Framer Motion
+- chess.js (legal chess rules engine)
 
 ## Development
 ```bash
@@ -26,4 +27,9 @@ npm run dev
 9. Game review and leaderboards
 10. Testing, optimization, deployment
 
-Each phase is implemented and verified before expanding the product. Backend-dependent features will not be presented as live until configured and tested.
+## Current progress
+- [x] Phase 1 — responsive app shell and dashboard
+- [x] Phase 2 — local two-player chessboard, legal move validation, promotion, move list, undo, and board flip
+- [ ] Phase 3 — game modes and clocks
+
+Implementation status does not imply that a production build or browser test has passed. Backend-dependent features will not be presented as live until configured and tested.
