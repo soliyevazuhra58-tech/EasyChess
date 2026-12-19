@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Chess } from "chess.js";
+import { Chess, type Square } from "chess.js";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,8 @@ export async function GET(request: NextRequest) {
           return NextResponse.json({ error: "Invalid UCI move sequence." }, { status: 400 });
         }
         const move = game.move({
-          from: uci.slice(0, 2),
-          to: uci.slice(2, 4),
+          from: uci.slice(0, 2) as Square,
+          to: uci.slice(2, 4) as Square,
           ...(uci.length > 4 ? { promotion: uci[4] as "q" | "r" | "b" | "n" } : {}),
         });
         if (!move) return NextResponse.json({ error: "Illegal move in sequence." }, { status: 400 });
