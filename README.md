@@ -35,6 +35,7 @@ npm run dev
 - [x] Phase 4 — Stockfish browser worker, computer opponent, color selection, engine evaluation, and position analysis
 - [x] Phase 5 — Supabase email/password and Google OAuth flows, session refresh, player profile editing, and row-level security schema
 - [x] Phase 6 — private online rooms, invite codes, quick matchmaking, legal-move client, Supabase Broadcast synchronization, and Presence indicators
+- [x] Phase 7 — daily Lichess puzzle, legal move trainer, hints, timer, puzzle progress/streak schema, leaderboard, and four-level interactive Chess Academy
 
 The Stockfish lite single-threaded JS/WASM files are copied from the npm package into `public/stockfish` by the `postinstall` script. The engine is distributed under GPL-3.0; review license obligations before distributing the application. Implementation status does not imply that a production build or browser test has passed. Backend-dependent features will not be presented as live until configured and tested.
 
@@ -56,3 +57,11 @@ The app can be deployed without these values, but account features remain unavai
 4. Open `/play/online`, create a room and share its six-character code, or use Quick match from a second account.
 
 Multiplayer currently synchronizes legal moves, room state, and online presence. The current client performs chess legality checks and the database limits updates to the player whose turn it is, but a hostile client could still attempt to submit a fabricated FEN/PGN. Do not use this MVP for rated/competitive play until server-side move validation, clock enforcement, reconnect recovery, and end-to-end browser tests are added. Online clocks are not yet active; time-control selection is stored with the room for the next iteration.
+
+## Puzzles and lessons setup (Phase 7)
+
+1. Run `supabase/puzzles.sql` after `supabase/schema.sql` to enable saved puzzle attempts, puzzle rating, daily streaks, and the leaderboard.
+2. The daily puzzle is fetched server-side from the public Lichess API and cached for one hour. Puzzle positions are reconstructed from the source game's PGN and the puzzle's initial ply.
+3. The Chess Academy lessons are built into the app and do not require a backend.
+
+Lichess puzzle ratings describe the source puzzle difficulty. Easy Chess's practice rating and streaks are a separate, lightweight progress system. Puzzle results are currently verified in the browser; do not treat the practice leaderboard as a competitive anti-cheat rating until answer verification is moved server-side. If the Lichess API is unavailable, the daily puzzle cannot load.
