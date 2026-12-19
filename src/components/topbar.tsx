@@ -1,9 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Bell, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 export function Topbar({ dark, onTheme, onMenu }: { dark: boolean; onTheme: () => void; onMenu: () => void }) {
+  const [playerName, setPlayerName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    let active = true;
+    void supabase.auth.getUser().then(({ data }) => {
+      if (active) setPlayerName(data.user?.user_metadata?.display_name || data.user?.email?.split("@")[0] || null);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setPlayerName(session?.user.user_metadata?.display_name || session?.user.email?.split("@")[0] || null);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
   return (
     <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-[var(--line)] bg-[var(--surface)]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       <div className="flex items-center gap-3">
@@ -22,10 +39,10 @@ export function Topbar({ dark, onTheme, onMenu }: { dark: boolean; onTheme: () =
         <div aria-label="Notifications" title="Notifications" className="relative rounded-xl border border-[var(--line)] p-2.5 text-[var(--muted)]">
           <Bell size={17} /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
         </div>
-        <div className="ml-1 flex items-center gap-2 rounded-full border border-[var(--line)] p-1 pr-3">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[11px] font-black text-[var(--accent-strong)]">G</div>
-          <span className="hidden text-xs font-bold sm:block">Guest</span>
-        </div>
+        <Link href={playerName ? "/profile" : "/auth"} aria-label="Player account" title="Player account" className="ml-1 flex items-center gap-2 rounded-full border border-[var(--line)] p-1 pr-3 transition hover:bg-[var(--surface-soft)]">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]"><UserRound size={15} /></div>
+          <span className="hidden max-w-28 truncate text-xs font-bold sm:block">{playerName ?? "Sign in"}</span>
+        </Link>
       </div>
     </header>
   );
