@@ -90,7 +90,7 @@ export function ChessGame() {
           if (uci && uci !== "(none)" && gameModeRef.current === "computer") {
             const current = new Chess(fenRef.current);
             try {
-              const move = current.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) });
+              const move = current.move({ from: uci.slice(0, 2) as Square, to: uci.slice(2, 4) as Square, ...(uci.length > 4 ? { promotion: uci[4] as "q" | "r" | "b" | "n" } : {}) });
               if (move) { setFen(current.fen()); fenRef.current = current.fen(); setLastMove({ from: move.from, to: move.to }); setClocks((value) => ({ ...value, [move.color]: value[move.color] + controlRef.current.increment })); }
             } catch { setEngineStatus("Engine move rejected"); }
           }
@@ -125,7 +125,7 @@ export function ChessGame() {
     if (clocks[side] === 0) setTimeoutWinner(side === "w" ? "b" : "w");
   }, [clocks, game, finished, timeoutWinner]);
 
-  function commitMove(from: Square, to: Square, promotion?: string) {
+  function commitMove(from: Square, to: Square, promotion?: "q" | "r" | "b" | "n") {
     const next = new Chess(fen);
     try {
       const move = next.move({ from, to, ...(promotion ? { promotion } : {}) });
