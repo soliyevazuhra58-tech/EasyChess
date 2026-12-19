@@ -45,3 +45,35 @@ button { font: inherit; }
 .muted { color: var(--muted); }
 .app-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
 .app-scrollbar::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+
+
+/* Chess game room */
+.chess-square {
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.chess-square:focus-visible {
+  outline: 3px solid #d8e7a7;
+  outline-offset: -3px;
+  z-index: 4;
+}
+.chess-piece {
+  filter: drop-shadow(0 3px 2px rgb(0 0 0 / 24%));
+  transition: transform 150ms cubic-bezier(.2,.8,.2,1), filter 150ms ease;
+  user-select: none;
+  -webkit-user-drag: element;
+}
+.chess-piece:hover {
+  transform: translateY(-2px) scale(1.035);
+  filter: drop-shadow(0 5px 3px rgb(0 0 0 / 28%));
+}
+.chess-piece-arrive {
+  animation: chess-piece-arrive 190ms cubic-bezier(.2,.85,.25,1) both;
+}
+@keyframes chess-piece-arrive {
+  from { opacity: .55; transform: scale(.78) translateY(-5px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chess-piece, .chess-piece-arrive { animation: none !important; transition: none !important; }
+}
