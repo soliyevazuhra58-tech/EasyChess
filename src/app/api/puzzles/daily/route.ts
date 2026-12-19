@@ -21,7 +21,7 @@ export async function GET() {
     const initialFen = fullGame.getHeaders().FEN || new Chess().fen();
     const history = fullGame.history({ verbose: true });
     const position = new Chess(initialFen);
-    for (const move of history.slice(0, Math.min(data.puzzle.initialPly, history.length))) {
+    for (const move of history.slice(0, Math.min(data.puzzle.initialPly + 1, history.length))) {
       position.move({ from: move.from, to: move.to, promotion: move.promotion });
     }
     return NextResponse.json({
