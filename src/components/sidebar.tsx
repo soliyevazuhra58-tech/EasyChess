@@ -10,6 +10,7 @@ import {
 const primary = [
   { label: "Home", href: "/", icon: Home },
   { label: "Play", href: "/play", icon: Play },
+  { label: "Online", href: "/play/online", icon: Users },
   { label: "Puzzles", href: "/puzzles", icon: Puzzle },
   { label: "Lessons", href: "/lessons", icon: GraduationCap },
 ];
