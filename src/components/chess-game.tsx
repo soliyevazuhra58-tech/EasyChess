@@ -5,10 +5,7 @@ import { Chess, type Square } from "chess.js";
 import { ArrowLeftRight, RotateCcw, Undo2, Crown, Clock3, Pause, Play, Bot, ScanSearch } from "lucide-react";
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
-const glyphs: Record<string, string> = {
-  wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
-  bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟",
-};
+const pieceAsset = (color: "w" | "b", type: string) => `/pieces/cburnett/${color}${type.toUpperCase()}.svg`;
 const promotions = ["q", "r", "b", "n"] as const;
 const controls = [
   { id: "bullet", label: "Bullet · 1 + 0", seconds: 60, increment: 0, category: "Bullet" },
@@ -34,7 +31,7 @@ function formatTime(total: number) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-export function ChessGame() {
+export function ChessGame({ initialMode = "computer" }: { initialMode?: "computer" | "local" }) {
   const [fen, setFen] = useState(() => new Chess().fen());
   const [selected, setSelected] = useState<Square | null>(null);
   const [targets, setTargets] = useState<Square[]>([]);
@@ -45,7 +42,7 @@ export function ChessGame() {
   const [clocks, setClocks] = useState({ w: 600, b: 600 });
   const [paused, setPaused] = useState(false);
   const [timeoutWinner, setTimeoutWinner] = useState<"w" | "b" | null>(null);
-  const [gameMode, setGameMode] = useState<"computer" | "local">("computer");
+  const [gameMode, setGameMode] = useState<"computer" | "local">(initialMode);
   const [playerColor, setPlayerColor] = useState<"w" | "b">("w");
   const [engineStatus, setEngineStatus] = useState("Loading engine…");
   const [evaluation, setEvaluation] = useState<string>("—");
@@ -257,8 +254,8 @@ export function ChessGame() {
   const cols = orientation === "w" ? files : [...files].reverse();
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <section className="mx-auto w-full max-w-[720px]">
+    <div className="mx-auto grid w-full max-w-[1160px] items-start gap-5 xl:grid-cols-[minmax(0,760px)_320px] xl:gap-7">
+      <section className="mx-auto w-full max-w-[760px]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-strong)]"><Crown size={20} /></div>
@@ -292,10 +289,10 @@ export function ChessGame() {
               const isLast = lastMove?.from === square || lastMove?.to === square;
               const isKingInCheck = game.isCheck() && piece?.type === "k" && piece.color === game.turn();
               const label = piece ? `${piece.color === "w" ? "White" : "Black"} ${piece.type}` : square;
-              return <div key={square} onClick={() => chooseSquare(square)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const from = e.dataTransfer.getData("text/plain") as Square; if (from && !paused && !finished) attemptMove(from, square); }} className={`relative flex aspect-square cursor-pointer items-center justify-center select-none transition-colors duration-100 ${isLight ? "bg-[#eeeed2]" : "bg-[#779656]"} ${isSelected ? "!bg-[#baca44]" : ""} ${isLast && !isSelected ? "after:absolute after:inset-0 after:bg-[#f6f669]/35" : ""} ${isKingInCheck ? "!bg-[#e66b5b]" : ""}`} aria-label={label}>
+              return <div key={square} onClick={() => chooseSquare(square)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const from = e.dataTransfer.getData("text/plain") as Square; if (from && !paused && !finished) attemptMove(from, square); }} className={`chess-square relative flex aspect-square cursor-pointer items-center justify-center select-none transition-colors duration-100 ${isLight ? "bg-[#eeeed2]" : "bg-[#779656]"} ${isSelected ? "!bg-[#baca44]" : ""} ${isLast && !isSelected ? "after:absolute after:inset-0 after:bg-[#f6f669]/35" : ""} ${isKingInCheck ? "!bg-[#e66b5b]" : ""}`} aria-label={label}>
                 {colIndex === 0 && <span className={`absolute left-1 top-0.5 z-10 text-[10px] font-bold sm:text-xs ${isLight ? "text-[#779656]" : "text-[#eeeed2]"}`}>{rank}</span>}
                 {rank === (orientation === "w" ? 1 : 8) && <span className={`absolute bottom-0 right-1 z-10 text-[10px] font-bold sm:text-xs ${isLight ? "text-[#779656]" : "text-[#eeeed2]"}`}>{file}</span>}
-                {piece && <span draggable onDragStart={(e) => onDragStart(e, square)} className={`relative z-[2] cursor-grab text-[clamp(27px,7vw,66px)] leading-none transition-transform duration-150 hover:scale-105 active:cursor-grabbing ${piece.color === "w" ? "text-white [text-shadow:0_2px_3px_rgba(0,0,0,.8),0_0_1px_#222]" : "text-[#20251f] [text-shadow:0_1px_1px_rgba(255,255,255,.25)]"}`}>{glyphs[piece.color + piece.type]}</span>}
+                {piece && <img draggable onDragStart={(e) => onDragStart(e, square)} src={pieceAsset(piece.color, piece.type)} alt={`${piece.color === "w" ? "White" : "Black"} ${piece.type}`} className={`chess-piece relative z-[2] h-[88%] w-[88%] cursor-grab object-contain active:cursor-grabbing ${lastMove?.to === square ? "chess-piece-arrive" : ""}`} />}
                 {isTarget && <span className={piece ? "absolute z-[1] h-[92%] w-[92%] rounded-full border-[5px] border-black/20" : "absolute h-[28%] w-[28%] rounded-full bg-black/20"} />}
               </div>;
             }))}
@@ -333,7 +330,7 @@ export function ChessGame() {
         </div>
       </aside>
 
-      {pending && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Choose promotion piece"><div className="surface w-full max-w-xs rounded-2xl p-5 shadow-2xl"><h3 className="text-base font-extrabold">Promote your pawn</h3><p className="mt-1 text-xs text-[var(--muted)]">Choose the piece you want.</p><div className="mt-4 grid grid-cols-4 gap-2">{promotions.map((type) => <button key={type} onClick={() => commitMove(pending.from, pending.to, type)} className="surface-soft rounded-xl py-3 text-4xl transition hover:bg-[var(--accent-soft)]" aria-label={type}>{glyphs[pending.color + type]}</button>)}</div><button onClick={() => setPending(null)} className="mt-3 w-full rounded-lg border border-[var(--line)] py-2 text-xs font-bold">Cancel</button></div></div>}
+      {pending && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Choose promotion piece"><div className="surface w-full max-w-xs rounded-2xl p-5 shadow-2xl"><h3 className="text-base font-extrabold">Promote your pawn</h3><p className="mt-1 text-xs text-[var(--muted)]">Choose the piece you want.</p><div className="mt-4 grid grid-cols-4 gap-2">{promotions.map((type) => <button key={type} onClick={() => commitMove(pending.from, pending.to, type)} className="surface-soft rounded-xl py-3 text-4xl transition hover:bg-[var(--accent-soft)]" aria-label={type}><img src={pieceAsset(pending.color, type)} alt={type} className="mx-auto h-14 w-14 object-contain" /></button>)}</div><button onClick={() => setPending(null)} className="mt-3 w-full rounded-lg border border-[var(--line)] py-2 text-xs font-bold">Cancel</button></div></div>}
     </div>
   );
 }

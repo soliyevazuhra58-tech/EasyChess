@@ -1,12 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
 import { Topbar } from "@/components/topbar";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [dark, setDark] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (pathname.startsWith("/game")) {
+    return <div className="game-room min-h-screen bg-[#171b18] text-[#f3f5ef]">{children}</div>;
+  }
 
   return (
     <div className={dark ? "dark min-h-screen" : "min-h-screen"}>
