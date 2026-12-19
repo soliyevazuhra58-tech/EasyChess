@@ -4,7 +4,7 @@ import { Chess } from "chess.js";
 export const revalidate = 3600;
 
 type DailyResponse = {
-  puzzle: { id: string; rating: number; plays: number; solution: string[]; themes: string[]; initialPly: number };
+  puzzle: { id: string; rating: number; plays: number; solution: string[]; themes: string[]; initialPly: number; fen?: string };
   game: { pgn: string };
 };
 
