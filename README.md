@@ -37,7 +37,7 @@ npm run dev
 - [x] Phase 6 — private online rooms, invite codes, quick matchmaking, legal-move client, Supabase Broadcast synchronization, and Presence indicators
 - [x] Phase 7 — daily Lichess puzzle, legal move trainer, hints, timer, puzzle progress/streak schema, and four-level interactive Chess Academy
 - [x] Phase 8 — Stockfish analysis workspace, interactive analysis board, PGN import, move navigation, principal variation, depth control, and authenticated Lichess Masters Opening Explorer
-- [x] Phase 9 — PGN game review and replay, move-by-move position navigation, public player leaderboard, and saved-game database schema
+- [~] Phase 9 — initial PGN replay/review, move-by-move position navigation, profile leaderboard, and saved-game schema (engine grading and verified ratings remain pending)
 
 The Stockfish lite single-threaded JS/WASM files are copied from the npm package into `public/stockfish` by the `postinstall` script. The engine is distributed under GPL-3.0; review license obligations before distributing the application. Implementation status does not imply that a production build or browser test has passed. Backend-dependent features will not be presented as live until configured and tested.
 
