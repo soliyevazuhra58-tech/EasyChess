@@ -58,13 +58,17 @@ export function ChessGame() {
     const timer = window.setInterval(() => {
       setClocks((current) => {
         const side = game.turn();
-        const next = { ...current, [side]: Math.max(0, current[side] - 1) };
-        if (next[side] === 0) setTimeoutWinner(side === "w" ? "b" : "w");
-        return next;
+        return { ...current, [side]: Math.max(0, current[side] - 1) };
       });
     }, 1000);
     return () => window.clearInterval(timer);
   }, [fen, paused, finished, pending, game]);
+
+  useEffect(() => {
+    if (finished || timeoutWinner) return;
+    const side = game.turn();
+    if (clocks[side] === 0) setTimeoutWinner(side === "w" ? "b" : "w");
+  }, [clocks, game, finished, timeoutWinner]);
 
   function commitMove(from: Square, to: Square, promotion?: string) {
     const next = new Chess(fen);
