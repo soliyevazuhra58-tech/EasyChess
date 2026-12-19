@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Chess, type Square } from "chess.js";
 import { Check, Clock3, Flame, Lightbulb, RotateCcw, Trophy } from "lucide-react";
@@ -22,12 +22,12 @@ export default function PuzzlesPage(){
   const board=useMemo(()=>fen?new Chess(fen).board():[],[fen]);
   const current=useMemo(()=>fen?new Chess(fen):null,[fen]);
 
-  async function loadPuzzle(){
+  const loadPuzzle=useCallback(async()=>{
     setStatus("loading");setMessage("");setStep(0);setSeconds(0);setHint(false);setSelected(null);setTargets([]);
     try{const r=await fetch("/api/puzzles/daily",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error);setPuzzle(d);setFen(d.fen);setStatus("playing");}
     catch(e){setStatus("error");setMessage(e instanceof Error?e.message:"Puzzle unavailable.");}
-  }
-  useEffect(()=>{void loadPuzzle();},[]);
+  },[]);
+  useEffect(()=>{void loadPuzzle();},[loadPuzzle]);
   useEffect(()=>{if(status!=="playing")return;const id=window.setInterval(()=>setSeconds(s=>s+1),1000);return()=>window.clearInterval(id);},[status]);
   useEffect(()=>{
     let alive=true;
