@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { useRouter } from "next/navigation";
-import { Copy, Link2, LoaderCircle, LogIn, Plus, Radio, RotateCcw, Share2, Swords, Users } from "lucide-react";
+import { Copy, Link2, LoaderCircle, LogIn, Plus, Radio, Swords, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type GameRow = {
@@ -72,6 +72,7 @@ export function OnlineChess() {
     setSelected(null);
     setTargets([]);
     setMessage(row.status === "waiting" ? "Waiting for an opponent to join..." : "Room connected. White moves first.");
+    await supabase.realtime.setAuth();
     const channel = supabase.channel(`game:${row.id}`, { config: { private: true, presence: { key: userRef.current } } });
     channel
       .on("broadcast", { event: "move" }, ({ payload }) => {
@@ -131,7 +132,7 @@ export function OnlineChess() {
     const supabase = createClient();
     if (!supabase || !userId) return;
     setBusy(true); setMessage("");
-    const { data, error } = await supabase.rpc("create_chess_room", { p_time_control_seconds: timeControl }).single();
+    const { data, error } = await supabase.rpc("create_chess_room", { p_time_control_seconds: timeControl });
     setBusy(false);
     if (error) { setMessage(error.message); return; }
     await attachRoom(data as GameRow);
@@ -141,7 +142,7 @@ export function OnlineChess() {
     const supabase = createClient();
     if (!supabase || !userId) return;
     setBusy(true); setMessage("");
-    const { data, error } = await supabase.rpc("join_chess_room", { p_invite_code: (code ?? inviteInput).trim().toUpperCase() }).single();
+    const { data, error } = await supabase.rpc("join_chess_room", { p_invite_code: (code ?? inviteInput).trim().toUpperCase() });
     setBusy(false);
     if (error) { setMessage(error.message); return; }
     await attachRoom(data as GameRow);
@@ -151,7 +152,7 @@ export function OnlineChess() {
     const supabase = createClient();
     if (!supabase || !userId) return;
     setBusy(true); setMessage("Finding an opponent...");
-    const { data, error } = await supabase.rpc("quick_match_chess", { p_time_control_seconds: timeControl }).single();
+    const { data, error } = await supabase.rpc("quick_match_chess", { p_time_control_seconds: timeControl });
     setBusy(false);
     if (error) { setMessage(error.message); return; }
     await attachRoom(data as GameRow);
