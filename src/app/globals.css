@@ -77,3 +77,18 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .chess-piece, .chess-piece-arrive { animation: none !important; transition: none !important; }
 }
+
+.game-room {
+  --surface: #232a25;
+  --surface-soft: #2b342d;
+  --foreground: #f1f5ed;
+  --muted: #9ca99c;
+  --line: #39443b;
+  --accent: #9bb88c;
+  --accent-strong: #b8d0aa;
+  --accent-soft: #344332;
+  color-scheme: dark;
+}
+.game-room .surface {
+  box-shadow: 0 12px 34px rgb(0 0 0 / 16%);
+}
