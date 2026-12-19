@@ -34,6 +34,7 @@ npm run dev
 - [x] Phase 3 — Bullet, Blitz, Rapid, and Classical presets; increment clocks; pause/resume; timeout result handling
 - [x] Phase 4 — Stockfish browser worker, computer opponent, color selection, engine evaluation, and position analysis
 - [x] Phase 5 — Supabase email/password and Google OAuth flows, session refresh, player profile editing, and row-level security schema
+- [x] Phase 6 — private online rooms, invite codes, quick matchmaking, legal-move client, Supabase Broadcast synchronization, and Presence indicators
 
 The Stockfish lite single-threaded JS/WASM files are copied from the npm package into `public/stockfish` by the `postinstall` script. The engine is distributed under GPL-3.0; review license obligations before distributing the application. Implementation status does not imply that a production build or browser test has passed. Backend-dependent features will not be presented as live until configured and tested.
 
@@ -46,3 +47,12 @@ The Stockfish lite single-threaded JS/WASM files are copied from the npm package
 5. To enable Google sign-in, configure Google as an Auth provider in Supabase and add its provider credentials.
 
 The app can be deployed without these values, but account features remain unavailable until the Supabase project is configured. Run `npm run typecheck`, `npm run lint`, and `npm run build` after installing dependencies; no build or live-auth verification has been run from this change.
+
+## Multiplayer setup (Phase 6)
+
+1. Complete the Supabase setup above and sign in with two separate player accounts (two browsers or devices).
+2. Run `supabase/multiplayer.sql` in the Supabase SQL Editor after `supabase/schema.sql`.
+3. In Supabase Dashboard → Realtime Settings, disable public access if you want private-channel authorization to be mandatory. The game channels are created as private and RLS policies restrict access to the two assigned players.
+4. Open `/play/online`, create a room and share its six-character code, or use Quick match from a second account.
+
+Multiplayer currently synchronizes legal moves, room state, and online presence. The current client performs chess legality checks and the database limits updates to the player whose turn it is, but a hostile client could still attempt to submit a fabricated FEN/PGN. Do not use this MVP for rated/competitive play until server-side move validation, clock enforcement, reconnect recovery, and end-to-end browser tests are added. Online clocks are not yet active; time-control selection is stored with the room for the next iteration.
