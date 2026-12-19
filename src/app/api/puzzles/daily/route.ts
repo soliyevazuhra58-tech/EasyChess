@@ -29,7 +29,7 @@ export async function GET() {
       rating: data.puzzle.rating,
       plays: data.puzzle.plays,
       themes: data.puzzle.themes,
-      fen: position.fen(),
+      fen: data.puzzle.fen || position.fen(),
       solution: data.puzzle.solution,
       sourceUrl: "https://lichess.org/training/" + data.puzzle.id,
     }, { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
