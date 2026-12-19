@@ -33,5 +33,16 @@ npm run dev
 - [x] Phase 2 — local two-player chessboard, legal move validation, promotion, move list, undo, and board flip
 - [x] Phase 3 — Bullet, Blitz, Rapid, and Classical presets; increment clocks; pause/resume; timeout result handling
 - [x] Phase 4 — Stockfish browser worker, computer opponent, color selection, engine evaluation, and position analysis
+- [x] Phase 5 — Supabase email/password and Google OAuth flows, session refresh, player profile editing, and row-level security schema
 
 The Stockfish lite single-threaded JS/WASM files are copied from the npm package into `public/stockfish` by the `postinstall` script. The engine is distributed under GPL-3.0; review license obligations before distributing the application. Implementation status does not imply that a production build or browser test has passed. Backend-dependent features will not be presented as live until configured and tested.
+
+## Supabase setup (Phase 5)
+
+1. Create a Supabase project.
+2. Copy `.env.example` to `.env.local` and add the Project URL and **publishable** key from the Supabase dashboard. Never use a service-role or secret key in a `NEXT_PUBLIC_` variable.
+3. Run `supabase/schema.sql` in the Supabase SQL Editor to create the player profile table, signup trigger, and row-level security policies.
+4. In Supabase Auth URL Configuration, set your site URL and add `http://localhost:3000/auth/callback` plus your deployed domain's `/auth/callback` as allowed redirect URLs.
+5. To enable Google sign-in, configure Google as an Auth provider in Supabase and add its provider credentials.
+
+The app can be deployed without these values, but account features remain unavailable until the Supabase project is configured. Run `npm run typecheck`, `npm run lint`, and `npm run build` after installing dependencies; no build or live-auth verification has been run from this change.
