@@ -10,6 +10,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [dark, setDark] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  if (pathname.startsWith("/game")) {
+    return <div className="min-h-screen bg-[#171b18] text-[#f3f5ef]">{children}</div>;
+  }
+
   return (
     <div className={dark ? "dark min-h-screen" : "min-h-screen"}>
       <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
