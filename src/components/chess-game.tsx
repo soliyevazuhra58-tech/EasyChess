@@ -173,7 +173,9 @@ export function ChessGame() {
   function undo() {
     const next = new Chess(fen);
     if (!next.undo()) return;
+    if (gameMode === "computer" && next.history().length > 0) next.undo();
     setFen(next.fen());
+    fenRef.current = next.fen();
     setLastMove(null);
     setSelected(null);
     setTargets([]);
@@ -306,7 +308,7 @@ export function ChessGame() {
         </div>
         <div className="border-b border-[var(--line)] p-4">
           <div className="flex items-center justify-between"><h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">Position analysis</h3><ScanSearch size={16} className="text-[var(--muted)]" /></div>
-          <div className="mt-3 flex items-center justify-between rounded-lg bg-[var(--surface-soft)] p-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Evaluation</p><p className="mt-1 text-lg font-black tabular-nums">{evaluation}</p></div><button onClick={analysePosition} disabled={engineStatus !== "Ready" || finished || analysing} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-bold text-white disabled:opacity-40">{analysing ? "Analysing…" : "Analyse"}</button></div>
+          <div className="mt-3 flex items-center justify-between rounded-lg bg-[var(--surface-soft)] p-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Evaluation</p><p className="mt-1 text-lg font-black tabular-nums">{evaluation}</p></div><button onClick={analysePosition} disabled={engineStatus !== "Ready" || finished || analysing || (gameMode === "computer" && game.turn() !== playerColor)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-bold text-white disabled:opacity-40">{analysing ? "Analysing…" : "Analyse"}</button></div>
           {suggestedMove && <p className="mt-2 text-xs text-[var(--muted)]">Engine suggestion: <span className="font-bold text-[var(--foreground)]">{suggestedMove}</span></p>}
         </div>
         <div className="p-4">
