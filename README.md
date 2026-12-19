@@ -36,6 +36,7 @@ npm run dev
 - [x] Phase 5 — Supabase email/password and Google OAuth flows, session refresh, player profile editing, and row-level security schema
 - [x] Phase 6 — private online rooms, invite codes, quick matchmaking, legal-move client, Supabase Broadcast synchronization, and Presence indicators
 - [x] Phase 7 — daily Lichess puzzle, legal move trainer, hints, timer, puzzle progress/streak schema, leaderboard, and four-level interactive Chess Academy
+- [x] Phase 8 — Stockfish analysis workspace, interactive analysis board, PGN import, move navigation, principal variation, depth control, and authenticated Lichess Masters Opening Explorer
 
 The Stockfish lite single-threaded JS/WASM files are copied from the npm package into `public/stockfish` by the `postinstall` script. The engine is distributed under GPL-3.0; review license obligations before distributing the application. Implementation status does not imply that a production build or browser test has passed. Backend-dependent features will not be presented as live until configured and tested.
 
@@ -73,3 +74,12 @@ Lichess puzzle ratings describe the source puzzle difficulty. Easy Chess's pract
 3. The Chess Academy includes Beginner, Intermediate, Advanced, and Expert paths with short lessons and knowledge checks. Lesson completion currently stays in the browser session.
 
 Lichess puzzle ratings describe source-puzzle difficulty. Easy Chess's practice rating and streaks are a separate, lightweight progress system. Puzzle answers are currently checked in the browser; do not treat the practice leaderboard as a competitive anti-cheat rating until answer verification is moved server-side. If the Lichess API is unavailable, the daily puzzle cannot load.
+
+
+## Opening explorer and analysis setup (Phase 8)
+
+1. The analysis board and Stockfish engine run locally in the browser; the engine assets are copied by the existing `postinstall` script.
+2. The Lichess Masters Opening Explorer requires OAuth authentication. Create a Lichess API token with read-only access and add it as the server-only environment variable `LICHESS_API_TOKEN` in Vercel (and `.env.local` for local development). Never prefix this token with `NEXT_PUBLIC_`.
+3. The app queries the Masters database for the current position and played UCI move sequence. If no token is configured, the analysis board and Stockfish still work, but opening database statistics remain unavailable.
+
+The explorer shows source database results, not predictions: win/draw/loss percentages are based on the returned master games for the queried position. Stockfish evaluation and principal variation are generated locally at the selected search depth.
