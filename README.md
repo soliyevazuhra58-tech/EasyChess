@@ -65,3 +65,11 @@ Multiplayer currently synchronizes legal moves, room state, and online presence.
 3. The Chess Academy lessons are built into the app and do not require a backend.
 
 Lichess puzzle ratings describe the source puzzle difficulty. Easy Chess's practice rating and streaks are a separate, lightweight progress system. Puzzle results are currently verified in the browser; do not treat the practice leaderboard as a competitive anti-cheat rating until answer verification is moved server-side. If the Lichess API is unavailable, the daily puzzle cannot load.
+
+## Puzzles and lessons setup (Phase 7)
+
+1. Run `supabase/puzzles.sql` after `supabase/schema.sql` to enable saved puzzle attempts, puzzle rating, daily streaks, and the leaderboard.
+2. The daily puzzle is fetched server-side from the public Lichess API and cached for one hour. Easy Chess uses the official puzzle FEN when supplied and can reconstruct the position from the source PGN as a fallback. Lichess puzzle data is made available as public-domain data in its API documentation.
+3. The Chess Academy includes Beginner, Intermediate, Advanced, and Expert paths with short lessons and knowledge checks. Lesson completion currently stays in the browser session.
+
+Lichess puzzle ratings describe source-puzzle difficulty. Easy Chess's practice rating and streaks are a separate, lightweight progress system. Puzzle answers are currently checked in the browser; do not treat the practice leaderboard as a competitive anti-cheat rating until answer verification is moved server-side. If the Lichess API is unavailable, the daily puzzle cannot load.
