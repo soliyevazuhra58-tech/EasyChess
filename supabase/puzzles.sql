@@ -49,7 +49,7 @@ begin
     else v_streak := 1; end if;
 
     insert into public.puzzle_stats (user_id, puzzle_rating, solved_count, current_streak, best_streak, last_solved_on, updated_at)
-    values (new.user_id, greatest(800, new.puzzle_rating + 5), 1, v_streak, v_streak, v_today, now())
+    values (new.user_id, 805, 1, v_streak, v_streak, v_today, now())
     on conflict (user_id) do update set
       puzzle_rating = least(4000, public.puzzle_stats.puzzle_rating + 5),
       solved_count = public.puzzle_stats.solved_count + 1,
