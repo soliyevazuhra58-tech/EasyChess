@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, Menu, Moon, Search, Sun } from "lucide-react";
+import Link from "next/link";
+import { Bell, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
 
 export function Topbar({ dark, onTheme, onMenu }: { dark: boolean; onTheme: () => void; onMenu: () => void }) {
   return (
