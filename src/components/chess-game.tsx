@@ -55,6 +55,7 @@ export function ChessGame() {
   const fenRef = useRef(fen);
   const gameModeRef = useRef(gameMode);
   const purposeRef = useRef<"move" | "analysis">("move");
+  const activeSearchFenRef = useRef<string | null>(null);
   fenRef.current = fen;
   gameModeRef.current = gameMode;
   const game = useMemo(() => new Chess(fen), [fen]);
@@ -85,6 +86,9 @@ export function ChessGame() {
           if (pv) setSuggestedMove(pv[1]);
         }
         if (line.startsWith("bestmove ")) {
+          const searchFen = activeSearchFenRef.current;
+          activeSearchFenRef.current = null;
+          if (!searchFen || searchFen !== fenRef.current) { setAnalysing(false); return; }
           const uci = line.split(/\s+/)[1];
           if (purposeRef.current === "analysis") { setSuggestedMove(uci === "(none)" ? "No legal move" : uci); setAnalysing(false); return; }
           if (uci && uci !== "(none)" && gameModeRef.current === "computer") {
@@ -105,6 +109,7 @@ export function ChessGame() {
   useEffect(() => {
     if (gameMode !== "computer" || game.turn() === playerColor || finished || paused || pending || engineStatus !== "Ready") return;
     purposeRef.current = "move";
+    activeSearchFenRef.current = fen;
     workerRef.current?.postMessage("position fen " + fen);
     workerRef.current?.postMessage("go depth 10");
   }, [fen, gameMode, playerColor, finished, paused, pending, engineStatus]);
@@ -171,6 +176,8 @@ export function ChessGame() {
   }
 
   function undo() {
+    workerRef.current?.postMessage("stop");
+    activeSearchFenRef.current = null;
     const next = new Chess(fen);
     if (!next.undo()) return;
     if (gameMode === "computer" && next.history().length > 0) next.undo();
@@ -184,6 +191,8 @@ export function ChessGame() {
   }
 
   function reset() {
+    workerRef.current?.postMessage("stop");
+    activeSearchFenRef.current = null;
     const start = new Chess().fen();
     setFen(start); fenRef.current = start;
     setClocks({ w: control.seconds, b: control.seconds });
@@ -196,6 +205,8 @@ export function ChessGame() {
   }
 
   function changeMode(mode: "computer" | "local") {
+    workerRef.current?.postMessage("stop");
+    activeSearchFenRef.current = null;
     setGameMode(mode);
     const start = new Chess().fen();
     setFen(start); fenRef.current = start;
@@ -205,6 +216,8 @@ export function ChessGame() {
   }
 
   function changePlayerColor(color: "w" | "b") {
+    workerRef.current?.postMessage("stop");
+    activeSearchFenRef.current = null;
     setPlayerColor(color); setOrientation(color);
     const start = new Chess().fen();
     setFen(start); fenRef.current = start;
@@ -216,6 +229,7 @@ export function ChessGame() {
   function analysePosition() {
     if (engineStatus !== "Ready" || finished || analysing) return;
     purposeRef.current = "analysis";
+    activeSearchFenRef.current = fen;
     setAnalysing(true); setSuggestedMove("Calculating…");
     workerRef.current?.postMessage("stop");
     workerRef.current?.postMessage("position fen " + fen);
@@ -223,6 +237,8 @@ export function ChessGame() {
   }
 
   function changeControl(id: string) {
+    workerRef.current?.postMessage("stop");
+    activeSearchFenRef.current = null;
     const next = controls.find((item) => item.id === id);
     if (!next) return;
     setControlId(id);
