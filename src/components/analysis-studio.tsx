@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
-import { Activity, ChevronLeft, ChevronRight, Download, RotateCcw, Search, Sparkles, Upload } from "lucide-react";
+import { Activity, ChevronLeft, RotateCcw, Search, Sparkles, Upload } from "lucide-react";
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const glyphs: Record<string, string> = {
@@ -30,7 +30,6 @@ export function AnalysisStudio() {
   const [orientation, setOrientation] = useState<"w" | "b">("w");
   const workerRef = useRef<Worker | null>(null);
   const fenRef = useRef(fen);
-  const historyRef = useRef<string[]>(moves);
   const game = useMemo(() => new Chess(fen), [fen]);
   const board = game.board();
   const currentTurn = game.turn();
@@ -48,7 +47,6 @@ export function AnalysisStudio() {
   }, [moves]);
 
   fenRef.current = fen;
-  historyRef.current = moves;
 
   const applyMove = useCallback((from: Square, to: Square, promotion?: "q" | "r" | "b" | "n") => {
     const next = new Chess(fenRef.current);
